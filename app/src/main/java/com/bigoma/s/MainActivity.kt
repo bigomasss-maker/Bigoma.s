@@ -158,6 +158,7 @@ class MainActivity : AppCompatActivity() {
         btnCancelNav.setOnClickListener { cancelNav() }
         searchBarView = findViewById(R.id.searchBar)
         buildNavUi()
+        applySettings()
 
         // Gushakisha: wandika hanyuma ukande Enter / ikirahure kuri keyboard
         etSearch.setOnEditorActionListener { v, actionId, _ ->
@@ -173,9 +174,11 @@ class MainActivity : AppCompatActivity() {
 
         // Konti: akagati kerekana inyuguti ya mbere y'izina
         updateAvatar()
-        btnAccount.setOnClickListener { editProfile() }
+        btnAccount.setOnClickListener { openSettings() }
     }
+
     internal fun bannerReady(): Boolean = ::banner.isInitialized
+
     internal fun show(text: String) {
         tvStatus.text = text
         tvStatus.visibility = View.VISIBLE

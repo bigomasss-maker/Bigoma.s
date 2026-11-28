@@ -1,10 +1,8 @@
 package com.bigoma.s
 
-import android.content.Context
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.view.Gravity
-import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -27,7 +25,7 @@ import java.util.Locale
 
 // Live Cameras: amakamera ya rubanda yo kw'isi (Windy Webcams). OFF = nta data ikoreshwa.
 
-private fun MainActivity.camPrefs() = getSharedPreferences("cams", Context.MODE_PRIVATE)
+private const val CAMS_URL = "https://bijbyedjcmtthrwkriqa.supabase.co/functions/v1/rapid-task"
 
 internal fun MainActivity.openCameras() {
     val box = LinearLayout(this)
@@ -56,44 +54,12 @@ internal fun MainActivity.openCameras() {
     info.setPadding(0, dp(12), 0, dp(8))
     box.addView(info)
 
-    val keyView = TextView(this)
-    val hasKey = (camPrefs().getString("key", "") ?: "").isNotEmpty()
-    keyView.text = if (hasKey) "Urufunguzo rwa Windy: rwashizweho (kanda ngo uruhindure)" else "Urufunguzo rwa Windy: nta rwashizweho (kanda ngo urushireho)"
-    keyView.textSize = 13f
-    keyView.setTextColor(Color.parseColor("#1A73E8"))
-    keyView.setPadding(0, dp(6), 0, dp(6))
-    keyView.setOnClickListener { askCamKey(null) }
-    box.addView(keyView)
-
-    sw.setOnCheckedChangeListener { _, checked ->
-        if (checked && (camPrefs().getString("key", "") ?: "").isEmpty()) {
-            sw.isChecked = false
-            askCamKey { camsApply(true); sw.isChecked = true }
-        } else {
-            camsApply(checked)
-        }
-    }
+    sw.setOnCheckedChangeListener { _, checked -> camsApply(checked) }
 
     AlertDialog.Builder(this)
         .setTitle("Live Cameras")
         .setView(box)
         .setPositiveButton("Funga", null)
-        .show()
-}
-
-private fun MainActivity.askCamKey(after: (() -> Unit)?) {
-    val input = EditText(this)
-    input.hint = "Urufunguzo rwa Windy (API key)"
-    input.setText(camPrefs().getString("key", ""))
-    AlertDialog.Builder(this)
-        .setTitle("Urufunguzo rwa Windy")
-        .setMessage("Rufate ku api.windy.com/webcams (ubuntu), hanyuma urwandike hano.")
-        .setView(input)
-        .setPositiveButton("Bika") { _, _ ->
-            camPrefs().edit().putString("key", input.text.toString().trim()).apply()
-            if (after != null && input.text.toString().trim().isNotEmpty()) after()
-        }
-        .setNegativeButton("Hagarika", null)
         .show()
 }
 
@@ -151,8 +117,6 @@ private fun MainActivity.ensureCamLayers() {
 }
 
 internal fun MainActivity.fetchCams(force: Boolean) {
-    val key = camPrefs().getString("key", "") ?: ""
-    if (key.isEmpty()) return
     val m = map ?: return
     val c = m.cameraPosition.target ?: return
     val now = System.currentTimeMillis()
@@ -166,12 +130,8 @@ internal fun MainActivity.fetchCams(force: Boolean) {
     MoreX.lastFetch = now
     MoreX.lastLat = c.latitude
     MoreX.lastLon = c.longitude
-    val url = String.format(
-        Locale.US,
-        "https://api.windy.com/webcams/api/v3/webcams?nearby=%.4f,%.4f,250&limit=50&include=location,images",
-        c.latitude, c.longitude
-    )
-    val req = Request.Builder().url(url).header("x-windy-api-key", key).build()
+    val url = String.format(Locale.US, "%s?lat=%.4f&lon=%.4f", CAMS_URL, c.latitude, c.longitude)
+    val req = Request.Builder().url(url).build()
     http.newCall(req).enqueue(object : Callback {
         override fun onFailure(call: Call, e: IOException) {
             runOnUiThread { show("Amakamera ntiyaboneka (internet?).") }
@@ -183,7 +143,7 @@ internal fun MainActivity.fetchCams(force: Boolean) {
                 if (!r.isSuccessful) {
                     runOnUiThread {
                         show(
-                            if (r.code == 401 || r.code == 403) "Urufunguzo rwa Windy ntirukora."
+                            if (r.code == 401 || r.code == 403) "Seriveri y'amakamera ntiyemeye (urufunguzo)."
                             else "Amakamera ntiyaboneka (${r.code})."
                         )
                     }

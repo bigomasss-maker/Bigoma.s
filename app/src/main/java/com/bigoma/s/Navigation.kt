@@ -80,6 +80,7 @@ internal fun MainActivity.buildNavUi() {
     )
     lp.setMargins(dp(12), dp(12), dp(12), 0)
     (mapView.parent as FrameLayout).addView(banner, lp)
+    buildExtraNavUi()
 }
 
 internal fun MainActivity.styleModes() {
@@ -277,5 +278,3 @@ internal fun MainActivity.handleRoute(body: String?) {
         show("Inzira ntishobotse gusomwa.")
     }
 }
-
-// ---------- Kuyobora igihe ugenda ----------

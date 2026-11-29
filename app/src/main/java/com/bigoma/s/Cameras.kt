@@ -36,7 +36,7 @@ internal fun MainActivity.openCameras() {
     row.orientation = LinearLayout.HORIZONTAL
     row.gravity = Gravity.CENTER_VERTICAL
     val tt = TextView(this)
-    tt.text = "Erekana amakamera ku ikarita"
+    tt.text = tr("cm_show")
     tt.textSize = 16f
     tt.setTextColor(Color.parseColor("#202124"))
     tt.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
@@ -47,8 +47,7 @@ internal fun MainActivity.openCameras() {
     box.addView(row)
 
     val info = TextView(this)
-    info.text = "ON: urabona amakamera ku ikarita, ukande kamwe ukabona ishusho. " +
-        "Itwara data nyinshi.\n\nOFF: ikarita isanzwe, itwara data nke cane."
+    info.text = tr("cm_info")
     info.textSize = 13f
     info.setTextColor(Color.parseColor("#5F6368"))
     info.setPadding(0, dp(12), 0, dp(8))
@@ -57,9 +56,9 @@ internal fun MainActivity.openCameras() {
     sw.setOnCheckedChangeListener { _, checked -> camsApply(checked) }
 
     AlertDialog.Builder(this)
-        .setTitle("Live Cameras")
+        .setTitle(tr("cameras"))
         .setView(box)
-        .setPositiveButton("Funga", null)
+        .setPositiveButton(tr("close"), null)
         .show()
 }
 
@@ -67,7 +66,7 @@ internal fun MainActivity.camsApply(on: Boolean) {
     MoreX.camsOn = on
     val style = map?.style
     if (style == null) {
-        Toast.makeText(this, "Ikarita ntiraboneka.", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, tr("sv_map_nf"), Toast.LENGTH_SHORT).show()
         return
     }
     ensureCamLayers()
@@ -106,7 +105,7 @@ private fun MainActivity.ensureCamLayers() {
                 false
             } else {
                 val f = fs[0]
-                showCam(f.getStringProperty("title") ?: "Kamera", f.getStringProperty("preview") ?: "")
+                showCam(f.getStringProperty("title") ?: tr("cm_name"), f.getStringProperty("preview") ?: "")
                 true
             }
         }
@@ -134,7 +133,7 @@ internal fun MainActivity.fetchCams(force: Boolean) {
     val req = Request.Builder().url(url).build()
     http.newCall(req).enqueue(object : Callback {
         override fun onFailure(call: Call, e: IOException) {
-            runOnUiThread { show("Amakamera ntiyaboneka (internet?).") }
+            runOnUiThread { show(tr("cm_net")) }
         }
 
         override fun onResponse(call: Call, response: Response) {
@@ -143,8 +142,8 @@ internal fun MainActivity.fetchCams(force: Boolean) {
                 if (!r.isSuccessful) {
                     runOnUiThread {
                         show(
-                            if (r.code == 401 || r.code == 403) "Seriveri y'amakamera ntiyemeye (urufunguzo)."
-                            else "Amakamera ntiyaboneka (${r.code})."
+                            if (r.code == 401 || r.code == 403) tr("cm_denied")
+                            else tr("cm_http") + " (${r.code})."
                         )
                     }
                     return
@@ -161,7 +160,7 @@ internal fun MainActivity.fetchCams(force: Boolean) {
                         geom.put("type", "Point")
                         geom.put("coordinates", JSONArray().put(loc.optDouble("longitude")).put(loc.optDouble("latitude")))
                         val props = JSONObject()
-                        props.put("title", w.optString("title", "Kamera"))
+                        props.put("title", w.optString("title", tr("cm_name")))
                         props.put("preview", preview)
                         val f = JSONObject()
                         f.put("type", "Feature")
@@ -175,7 +174,7 @@ internal fun MainActivity.fetchCams(force: Boolean) {
                     val out = fc.toString()
                     runOnUiThread { if (MoreX.camsOn) setGeo("cam-src", out) }
                 } catch (ex: Exception) {
-                    runOnUiThread { show("Amakamera ntiyasomwe neza.") }
+                    runOnUiThread { show(tr("cm_parse")) }
                 }
             }
         }
@@ -191,7 +190,7 @@ private fun MainActivity.showCam(title: String, url: String) {
     iv.scaleType = ImageView.ScaleType.FIT_CENTER
     box.addView(iv, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(220)))
     val st = TextView(this)
-    st.text = if (url.isEmpty()) "Nta shusho iraboneka." else "Gukuramo ishusho..."
+    st.text = if (url.isEmpty()) tr("cm_noimg") else tr("cm_loading")
     st.textSize = 12f
     st.setTextColor(Color.parseColor("#5F6368"))
     st.setPadding(0, dp(6), 0, 0)
@@ -200,13 +199,13 @@ private fun MainActivity.showCam(title: String, url: String) {
     AlertDialog.Builder(this)
         .setTitle(title)
         .setView(box)
-        .setPositiveButton("Funga", null)
+        .setPositiveButton(tr("close"), null)
         .show()
 
     if (url.isEmpty()) return
     http.newCall(Request.Builder().url(url).build()).enqueue(object : Callback {
         override fun onFailure(call: Call, e: IOException) {
-            runOnUiThread { st.text = "Ishusho ntiyakuwe." }
+            runOnUiThread { st.text = tr("cm_fail") }
         }
 
         override fun onResponse(call: Call, response: Response) {
@@ -219,9 +218,9 @@ private fun MainActivity.showCam(title: String, url: String) {
                 runOnUiThread {
                     if (bmp != null) {
                         iv.setImageBitmap(bmp)
-                        st.text = "Ishusho: Windy.com"
+                        st.text = tr("cm_credit")
                     } else {
-                        st.text = "Ishusho ntiyakuwe."
+                        st.text = tr("cm_fail")
                     }
                 }
             }

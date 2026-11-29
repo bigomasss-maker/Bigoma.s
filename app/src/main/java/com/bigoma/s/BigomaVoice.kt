@@ -1,10 +1,9 @@
 
-package com.bigoma.maps
+package com.bigoma.s
 
 import android.content.Context
 import android.media.AudioAttributes
 import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
 import android.os.Bundle
 import java.util.Locale
 
@@ -29,7 +28,10 @@ class BigomaVoice(context: Context) {
                 "speed",
                 value.coerceIn(0.7f, 2.0f)
             ).apply()
-            if (ready) tts?.setSpeechRate(speed)
+
+            if (ready) {
+                tts?.setSpeechRate(speed)
+            }
         }
 
     var volume: Float
@@ -61,8 +63,8 @@ class BigomaVoice(context: Context) {
                     Locale("rn", "BI")
                 ) ?: TextToSpeech.LANG_NOT_SUPPORTED
 
-                kirundiAvailable = result >=
-                    TextToSpeech.LANG_AVAILABLE
+                kirundiAvailable =
+                    result >= TextToSpeech.LANG_AVAILABLE
 
                 if (kirundiAvailable) {
                     tts?.setSpeechRate(speed)
@@ -95,13 +97,9 @@ class BigomaVoice(context: Context) {
         tts?.stop()
     }
 
-    fun isReady(): Boolean {
-        return ready
-    }
+    fun isReady(): Boolean = ready
 
-    fun supportsKirundi(): Boolean {
-        return kirundiAvailable
-    }
+    fun supportsKirundi(): Boolean = kirundiAvailable
 
     fun release() {
         tts?.stop()

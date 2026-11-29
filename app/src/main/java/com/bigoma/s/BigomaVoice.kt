@@ -1,5 +1,3 @@
-
-
 import com.bigoma.maps.BigomaVoice
 
 

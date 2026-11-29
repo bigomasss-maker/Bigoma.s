@@ -197,11 +197,11 @@ internal fun MainActivity.stepArrow(st: NavStep): String {
 internal fun MainActivity.stepAction(st: NavStep): String {
     val road = if (st.name.isNotEmpty()) " kuri ${st.name}" else ""
     val dir = when (st.modifier) {
-        "left" -> "ibumoso"
+        "left" -> "ibubamfu"
         "right" -> "iburyo"
-        "slight left" -> "ibumoso gato"
+        "slight left" -> "ibubamfu gato"
         "slight right" -> "iburyo gato"
-        "sharp left" -> "ibumoso cane"
+        "sharp left" -> "ibubamfu cane"
         "sharp right" -> "iburyo cane"
         else -> ""
     }

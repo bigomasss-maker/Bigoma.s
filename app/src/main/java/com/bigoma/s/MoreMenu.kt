@@ -32,6 +32,7 @@ internal object MoreX {
     var lastLat = 999.0
     var lastLon = 999.0
     var lastFetch = 0L
+    val labels = ArrayList<Pair<TextView, String>>()
 }
 
 internal fun MainActivity.buildMoreUi() {
@@ -50,23 +51,23 @@ internal fun MainActivity.buildMoreUi() {
     bar.background = roundBg("#FFFFFF", 28)
     bar.elevation = dp(10).toFloat()
     bar.setPadding(dp(6), dp(6), dp(6), dp(6))
-    bar.addView(barItem("Explore", android.R.drawable.ic_menu_search) {
+    bar.addView(barItem("explore", android.R.drawable.ic_menu_search) {
         etSearch.requestFocus()
         val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         imm.showSoftInput(etSearch, InputMethodManager.SHOW_IMPLICIT)
     })
-    bar.addView(barItem("Directions", android.R.drawable.ic_menu_directions) {
+    bar.addView(barItem("directions", android.R.drawable.ic_menu_directions) {
         if (destination == null) {
             Toast.makeText(
                 this,
-                "Shakisha ahantu, cangwa ukande igihe kirekire ku ikarita ugire aho ugiye.",
+                tr("dir_toast"),
                 Toast.LENGTH_LONG
             ).show()
         } else {
             startRoute()
         }
     })
-    bar.addView(barItem("More", android.R.drawable.ic_menu_more) { openMore() })
+    bar.addView(barItem("more", android.R.drawable.ic_menu_more) { openMore() })
     val lpBar = FrameLayout.LayoutParams(
         FrameLayout.LayoutParams.MATCH_PARENT, dp(64), Gravity.BOTTOM
     )
@@ -86,7 +87,8 @@ internal fun MainActivity.buildMoreUi() {
     ic.setColorFilter(Color.parseColor("#1A73E8"))
     chip.addView(ic, LinearLayout.LayoutParams(dp(22), dp(22)))
     val tx = TextView(this)
-    tx.text = "Live Cameras  ›"
+    tx.text = tr("cameras") + "  ›"
+    MoreX.labels.add(Pair(tx, "cameras"))
     tx.textSize = 14f
     tx.typeface = android.graphics.Typeface.DEFAULT_BOLD
     tx.setTextColor(Color.parseColor("#1A73E8"))
@@ -111,6 +113,15 @@ internal fun MainActivity.buildMoreUi() {
         }
     }
     ui.post(watcher)
+    refreshLang()
+}
+
+// Iyo ururimi ruhindutse, twongera kwandika ibiri ku kabari no mu gushakisha
+internal fun MainActivity.refreshLang() {
+    for ((tv, k) in MoreX.labels) {
+        tv.text = if (k == "cameras") tr(k) + "  ›" else tr(k)
+    }
+    etSearch.hint = tr("search_hint")
 }
 
 private fun MainActivity.barItem(label: String, icon: Int, onClick: () -> Unit): LinearLayout {
@@ -123,7 +134,8 @@ private fun MainActivity.barItem(label: String, icon: Int, onClick: () -> Unit):
     iv.setColorFilter(Color.parseColor("#1A73E8"))
     col.addView(iv, LinearLayout.LayoutParams(dp(24), dp(24)))
     val t = TextView(this)
-    t.text = label
+    t.text = tr(label)
+    MoreX.labels.add(Pair(t, label))
     t.textSize = 12f
     t.typeface = android.graphics.Typeface.DEFAULT_BOLD
     t.setTextColor(Color.parseColor("#1A73E8"))
@@ -177,26 +189,26 @@ internal fun MainActivity.openMore() {
     grab.setPadding(dp(8), 0, 0, dp(6))
     box.addView(grab)
 
-    val camSub = if (MoreX.camsOn) "ON (itwara data nyinshi)" else "OFF"
-    box.addView(moreRow("Live Cameras", camSub, android.R.drawable.ic_menu_camera) {
+    val camSub = if (MoreX.camsOn) tr("cam_on_sub") else tr("cam_off_sub")
+    box.addView(moreRow(tr("cameras"), camSub, android.R.drawable.ic_menu_camera) {
         dlg.dismiss(); openCameras()
     })
-    box.addView(moreRow("Saved Places", "Ahantu wabitse", android.R.drawable.ic_menu_myplaces) {
+    box.addView(moreRow(tr("saved"), tr("sub_saved"), android.R.drawable.ic_menu_myplaces) {
         dlg.dismiss(); openSaved()
     })
-    box.addView(moreRow("Map Layers", "Ikarita isanzwe cangwa Satellite", android.R.drawable.ic_menu_mapmode) {
+    box.addView(moreRow(tr("layers"), tr("sub_layers"), android.R.drawable.ic_menu_mapmode) {
         dlg.dismiss(); openLayers()
     })
-    box.addView(moreRow("Offline Maps", "Kuramo agace / uduce twakuwe", android.R.drawable.ic_menu_save) {
+    box.addView(moreRow(tr("offline"), tr("sub_offline"), android.R.drawable.ic_menu_save) {
         dlg.dismiss(); openOffline()
     })
-    box.addView(moreRow("Settings", "Konti, ijwi, uburyo busanzwe", android.R.drawable.ic_menu_preferences) {
+    box.addView(moreRow(tr("settings"), tr("sub_settings"), android.R.drawable.ic_menu_preferences) {
         dlg.dismiss(); openSettings()
     })
-    box.addView(moreRow("About BIGOMA", "Verisiyo n'abatanze amakuru", android.R.drawable.ic_menu_info_details) {
+    box.addView(moreRow(tr("about"), tr("sub_about"), android.R.drawable.ic_menu_info_details) {
         dlg.dismiss(); openAbout()
     })
-    box.addView(moreRow("Feedback", "Tubwire ivyo wumva", android.R.drawable.ic_menu_send) {
+    box.addView(moreRow(tr("feedback"), tr("sub_feedback"), android.R.drawable.ic_menu_send) {
         dlg.dismiss(); openFeedback()
     })
 
@@ -228,46 +240,46 @@ internal fun MainActivity.openSaved() {
     val arr = savedList()
     val names = ArrayList<String>()
     for (i in 0 until arr.length()) names.add(arr.getJSONObject(i).optString("name", "?"))
-    val b = AlertDialog.Builder(this).setTitle("Saved Places")
+    val b = AlertDialog.Builder(this).setTitle(tr("saved"))
     if (names.isEmpty()) {
-        b.setMessage("Nta hantu urabika. Egera ikarita ahantu ushaka, hanyuma ukande \"Bika aha\".")
+        b.setMessage(tr("sv_empty"))
     } else {
         b.setItems(names.toTypedArray()) { _, which ->
             val o = arr.getJSONObject(which)
             goTo(Place(o.optString("name", "?"), o.optDouble("lat"), o.optDouble("lon"), null, null))
         }
-        b.setNeutralButton("Siba kimwe") { _, _ ->
+        b.setNeutralButton(tr("sv_del_one")) { _, _ ->
             AlertDialog.Builder(this)
-                .setTitle("Siba ahahe?")
+                .setTitle(tr("sv_del_title"))
                 .setItems(names.toTypedArray()) { _, which ->
                     val n = JSONArray()
                     for (i in 0 until arr.length()) if (i != which) n.put(arr.getJSONObject(i))
                     saveSaved(n)
-                    Toast.makeText(this, "Hasibwe.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, tr("sv_deleted"), Toast.LENGTH_SHORT).show()
                 }
-                .setNegativeButton("Hagarika", null)
+                .setNegativeButton(tr("cancel"), null)
                 .show()
         }
     }
-    b.setPositiveButton("Bika aha") { _, _ -> saveHere() }
-    b.setNegativeButton("Funga", null)
+    b.setPositiveButton(tr("sv_add")) { _, _ -> saveHere() }
+    b.setNegativeButton(tr("close"), null)
     b.show()
 }
 
 private fun MainActivity.saveHere() {
     val c = map?.cameraPosition?.target
     if (c == null) {
-        Toast.makeText(this, "Ikarita ntiraboneka.", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, tr("sv_map_nf"), Toast.LENGTH_SHORT).show()
         return
     }
     val input = EditText(this)
-    input.hint = "Izina ry'ahantu (nk'Iwanje)"
+    input.hint = tr("sv_name_hint")
     AlertDialog.Builder(this)
-        .setTitle("Bika aha hantu")
-        .setMessage("Ahantu hagati y'ikarita ubu.")
+        .setTitle(tr("sv_here_title"))
+        .setMessage(tr("sv_here_msg"))
         .setView(input)
-        .setPositiveButton("Bika") { _, _ ->
-            val nm = input.text.toString().trim().ifEmpty { "Ahantu" }
+        .setPositiveButton(tr("save")) { _, _ ->
+            val nm = input.text.toString().trim().ifEmpty { tr("sv_default") }
             val arr = savedList()
             val o = JSONObject()
             o.put("name", nm)
@@ -275,34 +287,34 @@ private fun MainActivity.saveHere() {
             o.put("lon", c.longitude)
             arr.put(o)
             saveSaved(arr)
-            Toast.makeText(this, "Vyabitswe.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, tr("sv_saved"), Toast.LENGTH_SHORT).show()
         }
-        .setNegativeButton("Hagarika", null)
+        .setNegativeButton(tr("cancel"), null)
         .show()
 }
 
 // ---------- Map Layers, Offline, About, Feedback ----------
 
 internal fun MainActivity.openLayers() {
-    val items = arrayOf("Ikarita isanzwe", "Satellite (amashusho yo mu kirere)")
+    val items = arrayOf(tr("ly_plain"), tr("ly_sat"))
     AlertDialog.Builder(this)
-        .setTitle("Map Layers")
+        .setTitle(tr("layers"))
         .setSingleChoiceItems(items, if (satelliteOn) 1 else 0) { d, which ->
             if ((which == 1) != satelliteOn) toggleSatellite()
             d.dismiss()
         }
-        .setNegativeButton("Funga", null)
+        .setNegativeButton(tr("close"), null)
         .show()
 }
 
 internal fun MainActivity.openOffline() {
-    val items = arrayOf("Kuramo agace kagaragara ubu", "Uduce twakuwe (reba / siba)")
+    val items = arrayOf(tr("of_download"), tr("of_list"))
     AlertDialog.Builder(this)
-        .setTitle("Offline Maps")
+        .setTitle(tr("offline"))
         .setItems(items) { _, which ->
             if (which == 0) startDownload() else openSettings()
         }
-        .setNegativeButton("Funga", null)
+        .setNegativeButton(tr("close"), null)
         .show()
 }
 
@@ -314,42 +326,31 @@ internal fun MainActivity.openAbout() {
         ver = ""
     }
     AlertDialog.Builder(this)
-        .setTitle("About BIGOMA")
-        .setMessage(
-            "Bigoma Maps — verisiyo $ver\n\n" +
-                "Ikarita ikoreshwa n'abantu bose, ikora offline.\n\n" +
-                "Amakuru y'ikarita: © abagize OpenStreetMap (ODbL).\n" +
-                "Amashusho y'ikarita: OpenFreeMap.\n" +
-                "Satellite: Esri World Imagery.\n" +
-                "Gushakisha ahantu: Nominatim na Photon.\n" +
-                "Inzira: routing.openstreetmap.de (FOSSGIS).\n" +
-                "Amakamera: Windy.com Webcams.\n" +
-                "Porogaramu y'ikarita: MapLibre.\n\n" +
-                "github.com/bigomasss-maker/Bigoma.s"
-        )
-        .setPositiveButton("Sawa", null)
+        .setTitle(tr("about"))
+        .setMessage(tr("ab_body").replace("{v}", ver))
+        .setPositiveButton(tr("ok"), null)
         .show()
 }
 
 internal fun MainActivity.openFeedback() {
     val input = EditText(this)
-    input.hint = "Andika ivyo wumva, ikosa ubona, cangwa icifuzo..."
+    input.hint = tr("fb_hint")
     input.minLines = 4
     input.gravity = Gravity.TOP
     AlertDialog.Builder(this)
-        .setTitle("Feedback")
-        .setMessage("Uzohitamwo uburyo bwo kubitwoherereza (WhatsApp, email...).")
+        .setTitle(tr("feedback"))
+        .setMessage(tr("fb_msg"))
         .setView(input)
-        .setPositiveButton("Ohereza") { _, _ ->
+        .setPositiveButton(tr("fb_send")) { _, _ ->
             val msg = input.text.toString().trim()
             if (msg.isNotEmpty()) {
                 val i = Intent(Intent.ACTION_SEND)
                 i.type = "text/plain"
                 i.putExtra(Intent.EXTRA_SUBJECT, "Bigoma Maps - Feedback")
                 i.putExtra(Intent.EXTRA_TEXT, "Bigoma Maps feedback:\n\n" + msg)
-                startActivity(Intent.createChooser(i, "Ohereza ukoresheje"))
+                startActivity(Intent.createChooser(i, tr("fb_via")))
             }
         }
-        .setNegativeButton("Hagarika", null)
+        .setNegativeButton(tr("cancel"), null)
         .show()
 }

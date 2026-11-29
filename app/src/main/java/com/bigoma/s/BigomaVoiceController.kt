@@ -1,5 +1,5 @@
 
-package com.bigoma.maps
+package com.bigoma.s
 
 class BigomaVoiceController(
     private val voice: BigomaVoice
@@ -14,45 +14,31 @@ class BigomaVoiceController(
     }
 
     fun turnRight(distance: Int) {
-        voice.speak(
-            "Mu metero $distance, hindukira iburyo."
-        )
+        voice.speak("Mu metero $distance, hindukira iburyo.")
     }
 
     fun turnLeft(distance: Int) {
-        voice.speak(
-            "Mu metero $distance, hindukira ibubamfu."
-        )
+        voice.speak("Mu metero $distance, hindukira ibubamfu.")
     }
 
     fun slightLeft(distance: Int) {
-        voice.speak(
-            "Mu metero $distance, fata inzira yoroshe ibubamfu."
-        )
+        voice.speak("Mu metero $distance, fata inzira yoroshe ibubamfu.")
     }
 
     fun slightRight(distance: Int) {
-        voice.speak(
-            "Mu metero $distance, fata inzira yoroshe iburyo."
-        )
+        voice.speak("Mu metero $distance, fata inzira yoroshe iburyo.")
     }
 
     fun sharpLeft(distance: Int) {
-        voice.speak(
-            "Mu metero $distance, fata inzira ikaze ibubamfu."
-        )
+        voice.speak("Mu metero $distance, fata inzira ikaze ibubamfu.")
     }
 
     fun sharpRight(distance: Int) {
-        voice.speak(
-            "Mu metero $distance, fata inzira ikaze iburyo."
-        )
+        voice.speak("Mu metero $distance, fata inzira ikaze iburyo.")
     }
 
     fun roundabout(exit: Int) {
-        voice.speak(
-            "Injira muri rond-point, ufate inzira ya $exit."
-        )
+        voice.speak("Injira muri rond-point, ufate inzira ya $exit.")
     }
 
     fun uTurn() {
@@ -60,15 +46,11 @@ class BigomaVoiceController(
     }
 
     fun rerouting() {
-        voice.speak(
-            "Inzira yahindutse. Reka turondere iyindi."
-        )
+        voice.speak("Inzira yahindutse. Reka turondere iyindi.")
     }
 
     fun arrived() {
-        voice.speak(
-            "Urashitse aho wariko uraja. Urugendo rurangiye!"
-        )
+        voice.speak("Urashitse aho wariko uraja. Urugendo rurangiye!")
     }
 
     fun gpsSearching() {
@@ -76,9 +58,7 @@ class BigomaVoiceController(
     }
 
     fun gpsLost() {
-        voice.speak(
-            "Ntituriko turakira amakuru ya GPS."
-        )
+        voice.speak("Ntituriko turakira amakuru ya GPS.")
     }
 
     fun stop() {

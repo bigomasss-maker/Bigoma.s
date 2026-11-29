@@ -7,7 +7,6 @@ import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
-import com.bigoma.maps.BigomaVoice
 
 class BigomaVoiceSettings(
     private val context: Context,
@@ -21,12 +20,14 @@ class BigomaVoiceSettings(
         }
 
         val speedLabel = TextView(context)
+
         val speedBar = SeekBar(context).apply {
             max = 130
             progress = ((voice.speed - 0.7f) * 100).toInt()
         }
 
         val volumeLabel = TextView(context)
+
         val volumeBar = SeekBar(context).apply {
             max = 100
             progress = (voice.volume * 100).toInt()
@@ -40,6 +41,7 @@ class BigomaVoiceSettings(
 
         speedBar.setOnSeekBarChangeListener(
             object : SeekBar.OnSeekBarChangeListener {
+
                 override fun onProgressChanged(
                     bar: SeekBar?,
                     value: Int,
@@ -50,12 +52,14 @@ class BigomaVoiceSettings(
                 }
 
                 override fun onStartTrackingTouch(bar: SeekBar?) {}
+
                 override fun onStopTrackingTouch(bar: SeekBar?) {}
             }
         )
 
         volumeBar.setOnSeekBarChangeListener(
             object : SeekBar.OnSeekBarChangeListener {
+
                 override fun onProgressChanged(
                     bar: SeekBar?,
                     value: Int,
@@ -66,6 +70,7 @@ class BigomaVoiceSettings(
                 }
 
                 override fun onStartTrackingTouch(bar: SeekBar?) {}
+
                 override fun onStopTrackingTouch(bar: SeekBar?) {}
             }
         )

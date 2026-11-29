@@ -1,5 +1,7 @@
 
-package com.bigoma.s
+
+import com.bigoma.maps.BigomaVoice
+
 
 import android.content.Context
 import android.media.AudioAttributes

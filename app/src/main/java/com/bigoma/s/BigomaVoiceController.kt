@@ -6,15 +6,11 @@ class BigomaVoiceController(
 ) {
 
     fun welcome() {
-        voice.speak(
-            "Murakaza neza muri BIGOMA MAPS. Tugende!"
-        )
+        voice.speak("Murakaza neza muri BIGOMA MAPS. Tugende!")
     }
 
     fun straight(distance: Int) {
-        voice.speak(
-            "Bandanya ugororotse mu metero $distance."
-        )
+        voice.speak("Bandanya ugororotse mu metero $distance.")
     }
 
     fun turnRight(distance: Int) {
@@ -25,7 +21,31 @@ class BigomaVoiceController(
 
     fun turnLeft(distance: Int) {
         voice.speak(
-            "Mu metero $distance, hindukira ibumoso."
+            "Mu metero $distance, hindukira ibubamfu."
+        )
+    }
+
+    fun slightLeft(distance: Int) {
+        voice.speak(
+            "Mu metero $distance, fata inzira yoroshe ibubamfu."
+        )
+    }
+
+    fun slightRight(distance: Int) {
+        voice.speak(
+            "Mu metero $distance, fata inzira yoroshe iburyo."
+        )
+    }
+
+    fun sharpLeft(distance: Int) {
+        voice.speak(
+            "Mu metero $distance, fata inzira ikaze ibubamfu."
+        )
+    }
+
+    fun sharpRight(distance: Int) {
+        voice.speak(
+            "Mu metero $distance, fata inzira ikaze iburyo."
         )
     }
 
@@ -33,6 +53,10 @@ class BigomaVoiceController(
         voice.speak(
             "Injira muri rond-point, ufate inzira ya $exit."
         )
+    }
+
+    fun uTurn() {
+        voice.speak("Hindukira usubire inyuma.")
     }
 
     fun rerouting() {
@@ -43,14 +67,12 @@ class BigomaVoiceController(
 
     fun arrived() {
         voice.speak(
-            "Warashitse aho wariko uraja. Urugendo rurangiye!"
+            "Urashitse aho wariko uraja. Urugendo rurangiye!"
         )
     }
 
     fun gpsSearching() {
-        voice.speak(
-            "BIGOMA iriko irarondera aho uri."
-        )
+        voice.speak("BIGOMA iriko irarondera aho uri.")
     }
 
     fun gpsLost() {

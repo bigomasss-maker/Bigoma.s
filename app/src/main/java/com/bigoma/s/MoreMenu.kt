@@ -3,6 +3,7 @@ package com.bigoma.s
 import android.app.Dialog
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.view.Gravity
@@ -10,6 +11,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.view.inputmethod.InputMethodManager
+import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -44,6 +46,18 @@ internal fun MainActivity.buildMoreUi() {
     val lpSide = side.layoutParams as FrameLayout.LayoutParams
     lpSide.bottomMargin = dp(100)
     side.layoutParams = lpSide
+
+    // Satellite na "Kuramo agace" biri muri More (Map Layers, Offline Maps): turabihisha.
+    // "Aho ndi" iguma, ariko ni akabuto kazengurutse nk'ako muri Google Maps.
+    findViewById<View>(R.id.btnSatellite).visibility = View.GONE
+    findViewById<View>(R.id.btnDownload).visibility = View.GONE
+    val loc = findViewById<Button>(R.id.btnLocate)
+    loc.text = ""
+    loc.background = roundBg("#FFFFFF", 28)
+    loc.elevation = dp(6).toFloat()
+    loc.setCompoundDrawablesWithIntrinsicBounds(android.R.drawable.ic_menu_mylocation, 0, 0, 0)
+    loc.compoundDrawableTintList = ColorStateList.valueOf(Color.parseColor("#1A73E8"))
+    loc.layoutParams = LinearLayout.LayoutParams(dp(56), dp(56))
 
     // Akabari
     val bar = LinearLayout(this)

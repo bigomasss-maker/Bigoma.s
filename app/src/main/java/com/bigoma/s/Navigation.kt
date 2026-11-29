@@ -245,7 +245,11 @@ internal fun MainActivity.handleRoute(body: String?) {
             pts.add(LatLng(c.getDouble(1), c.getDouble(0)))
         }
 
-        navSteps = steps2
+        // Twongeramo amahindukira akaze OSRM yibagiwe (nka hairpin), hanyuma twubaka urutonde
+        val finalSteps = withHairpins(steps2, pts)
+        lines.clear()
+        for ((si, s) in finalSteps.withIndex()) lines.add("${si + 1}. " + stepText(s))
+        navSteps = finalSteps
         routePts = pts
         routeDist = route.getDouble("distance")
         routeDur = route.getDouble("duration")
